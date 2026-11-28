@@ -5,7 +5,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { CharToken } from "./CharToken.tsx";
-import { healthClass, healthText, type Health } from "../lib/encounter.ts";
+import { HEALTH_LOOK, healthClass, type Health } from "../lib/encounter.ts";
+import { Tip, TipsOn } from "../lib/tip.tsx";
 import { chime, turnsUntil, useTurnOrders, type TurnOrder } from "../lib/turns.ts";
 
 const MUTE_KEY = "fivepointfive:turn-chime-off";
@@ -22,7 +23,7 @@ export function TurnTimeline({ campaignId, characterIds, encounterId }: { campai
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem(MUTE_KEY) === "1"; } catch { return false; } });
   if (!orders.length) return null;
   const toggle = () => setMuted((m) => { try { localStorage.setItem(MUTE_KEY, m ? "0" : "1"); } catch { /* not saved */ } return !m; });
-  return <>{orders.map((o) => <Timeline key={o.encounterId} o={o} characterIds={characterIds} muted={muted} onMute={toggle} />)}</>;
+  return <TipsOn.Provider value={true}>{orders.map((o) => <Timeline key={o.encounterId} o={o} characterIds={characterIds} muted={muted} onMute={toggle} />)}</TipsOn.Provider>;
 }
 
 /** Play the chime once per turn, however many of this person's tabs (sheet, map) notice it. */
@@ -89,9 +90,19 @@ function Timeline({ o, characterIds, muted, onMute }: { o: TurnOrder; characterI
         {o.entries.map((x) => {
           const now = x.uid === o.turn, mine = x.uid === me?.uid;
           return (
-            <li key={x.uid} className={`tl-item ${now ? "tl-now" : ""} ${mine ? "tl-me" : ""} tl-${x.kind} ${healthClass(x.health)}`} aria-current={now ? "true" : undefined} title={x.health ? `${x.name} — ${healthText(x.health as Health)}` : x.name}>
-              <span className="tl-tok">{x.kind === "pc" ? <CharToken name={x.name} stored={x.token} className="xs" /> : <span className="ctoken xs tl-foe" aria-hidden="true">{initials(x.name)}</span>}</span>
-              <span className="tl-name">{mine ? "You" : x.name}</span>
+            <li key={x.uid} className={`tl-item ${now ? "tl-now" : ""} ${mine ? "tl-me" : ""} tl-${x.kind} ${healthClass(x.health)}`} aria-current={now ? "true" : undefined}>
+              {/* hover (or tap): who it is and, for an enemy, how hurt it looks */}
+              <Tip className="tl-hover" tip={
+                <span className="tl-card">
+                  <b>{x.name}</b>
+                  {x.health
+                    ? <><span className={`tl-look ${healthClass(x.health)}`}>{x.health}</span><span>{HEALTH_LOOK[x.health as Health]}</span></>
+                    : <span>{mine ? "You" : x.kind === "pc" ? "Character" : "In the fight"}{now ? " · their turn now" : ""}</span>}
+                </span>
+              }>
+                <span className="tl-tok">{x.kind === "pc" ? <CharToken name={x.name} stored={x.token} className="xs" /> : <span className="ctoken xs tl-foe" aria-hidden="true">{initials(x.name)}</span>}</span>
+                <span className="tl-name">{mine ? "You" : x.name}</span>
+              </Tip>
             </li>
           );
         })}

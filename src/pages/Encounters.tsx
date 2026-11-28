@@ -860,8 +860,7 @@ export function EncounterView() {
                   <button className="initroll" aria-label={`Roll initiative for ${nameOf(cb)}`} title={`Roll initiative: d20 ${fmt(bonusOf(cb))}`} onClick={() => rollInit(cb.uid)}>d20</button>
                   </div>
                   <div className="tmain">
-                    <button className="tname linkish" onClick={() => pick(cb.uid)}>
-                      {isTurn && <span aria-label="Their turn">▶ </span>}
+                    <button className="tname linkish" aria-label={isTurn ? `${nameOf(cb)} (their turn)` : undefined} onClick={() => pick(cb.uid)}>
                       {cb.kind === "pc"
                         ? <span className="trtok"><CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="xs" /></span>
                         : <span className={`trtok ${(() => { const h = hpOf(cb); return h ? healthClass(healthOf(h.cur, h.max)) : ""; })()}`} title={(() => { const h = hpOf(cb); const look = h ? healthOf(h.cur, h.max) : undefined; return look ? `What players see: ${healthText(look)}` : undefined; })()}><span className={`ctoken xs ${cb.kind === "monster" ? "tl-foe" : ""}`} aria-hidden="true">{nameOf(cb).replace(/\s+\d+$/, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span></span>}<b>{nameOf(cb)}</b>
