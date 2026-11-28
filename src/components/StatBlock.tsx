@@ -46,7 +46,7 @@ export function StatBlock({ st, roll, hp, head }: { st: CreatureStats; roll?: Ro
       <div className="sbstats">
         <span className="stat frm shield" title={`Armor Class ${st.ac}`}><div className="sl">AC</div><div className="sv2">{st.ac}</div></span>
         <span className="stat frm heart" title={`Hit Points ${st.hpText || st.hp}`}>
-          <div className="sv2">{st.hp}</div><div className="sl">HP</div>
+          <div className="sv2" aria-label={`${st.hp} Hit Points`}>{st.hp}</div>
         </span>
         {/* initiative is rolled from the tracker's d20 button, so this just shows the bonus */}
         {st.initiative !== undefined && <span className="stat frm notch"><div className="sl">Initiative</div><div className="sv2">{fmt(st.initiative)}</div></span>}

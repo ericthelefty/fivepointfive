@@ -533,17 +533,20 @@
 .sheetv .frm.shield::after { inset: 2.5px; }
 
 /* a monster stat block's AC shield, HP heart and Initiative plate (StatBlock) */
-.sheetv .sbstats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
-.sheetv .sbstats .stat { width: 74px; height: 70px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 0; }
-.sheetv .sbstats .stat.shield { height: 74px; padding-bottom: 6px; }
-.sheetv .sbstats .stat.notch { width: 82px; height: 62px; }
-.sheetv .sbstats .sv2 { font-size: 22px; line-height: 1; }
-.sheetv .sbstats .sl { font-size: 9px; letter-spacing: .1em; }
+.sheetv .sbstats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.sheetv .sbstats .stat { width: 44px; height: 46px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border-radius: 0; }
+.sheetv .sbstats .stat.shield { padding-bottom: 5px; }
+.sheetv .sbstats .stat.notch { width: auto; height: 36px; padding: 0 12px 0 9px; flex-direction: row; gap: 6px; }
+.sheetv .sbstats .sv2 { font-size: 16px; line-height: 1; }
+.sheetv .sbstats .sl { font-size: 7.5px; letter-spacing: .08em; }
+.sheetv .sbstats .stat.notch .sl { font-size: 9px; }
 .sheetv .sbstats button.stat.frm:hover { --fe: var(--s-gold2); }
 .sheetv .frm.heart { --fe: #b4474a; }
 .sheetv .frm.heart::before, .sheetv .frm.heart::after { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92'%3E%3Cpath d='M50 90 C21 69 2 51 2 28 C2 12 14 2 28 2 C38 2 46 8 50 17 C54 8 62 2 72 2 C86 2 98 12 98 28 C98 51 79 69 50 90 Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92'%3E%3Cpath d='M50 90 C21 69 2 51 2 28 C2 12 14 2 28 2 C38 2 46 8 50 17 C54 8 62 2 72 2 C86 2 98 12 98 28 C98 51 79 69 50 90 Z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.sheetv .frm.heart::after { inset: 2.5px; }
-.sheetv .sbstats .stat.heart { width: 80px; height: 74px; padding-bottom: 12px; }
+.sheetv .frm.heart::after { inset: 2px; }
+.sheetv .sbstats .stat.heart { width: 50px; height: 46px; padding-bottom: 7px; }
+.sheetv .sbstats .stat.heart .sv2 { font-size: 15px; }
+.sheetv .sbstats .frm.shield::after { inset: 2px; }
 .sheetv .sbmore { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* stat row: shield for AC, notched plates for the rest, a gem for the spell save DC */
