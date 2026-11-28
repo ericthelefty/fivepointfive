@@ -12,6 +12,7 @@ import { useEncounters } from "../lib/encounters.tsx";
 import { useSession } from "../lib/session.tsx";
 import { CampaignSelect } from "../components/CampaignSelect.tsx";
 import { CharToken } from "../components/CharToken.tsx";
+import { CondTag, conditionRules } from "../components/CondTag.tsx";
 import { cloud } from "../lib/backend.ts";
 import { parseCreature, crValue, type CreatureStats } from "../lib/creature.ts";
 import { d20, describeRolled, roll, type Mode } from "../lib/dice.ts";
@@ -26,7 +27,8 @@ import {
 } from "../lib/encounter.ts";
 import { StatBlock, type Roller } from "../components/StatBlock.tsx";
 import { EncounterMapTab, useEncounterMap } from "./EncounterMap.tsx";
-import { carryMap, sizeSquares } from "../lib/maps.ts";
+import { carryMap, sizeSquares, tokenSeen, type EncounterMap } from "../lib/maps.ts";
+import { publishTurns, type TurnEntry } from "../lib/turns.ts";
 
 const fmt = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`);
 
@@ -95,6 +97,47 @@ function EncounterCampaign({ e, compact }: { e: Encounter; compact?: boolean }) 
   );
 }
 
+/**
+ * Keeps the players' copy of the turn order (shown on their sheets) in step with the tracker while the fight runs, and
+ * clears it once it's over. Monsters hidden on the map, or under the fog of a map the players can see, are left out.
+ */
+function TurnPublisher({ e, order, em, tokenOf }: { e: Encounter; order: Combatant[]; em: EncounterMap | null | undefined; tokenOf: (ref?: string) => string | undefined }) {
+  const seen = (cb: Combatant) => {
+    if (cb.kind === "pc" || !em) return true;
+    const t = em.tokens.find((x) => x.uid === cb.uid);
+    if (!t) return true;
+    return em.shown ? tokenSeen(t, em.fog) : !t.hidden;
+  };
+  const entries: TurnEntry[] = order.filter((cb) => !cb.out && !cb.surrendered && seen(cb)).map((cb) => ({
+    uid: cb.uid, name: cb.name, kind: cb.kind,
+    ...(cb.kind === "pc" && cb.ref ? { ref: cb.ref, token: tokenOf(cb.ref) } : {}),
+  }));
+  // whose turn it is, if that one is hidden: the next one players can see, so their count stays right
+  let turn = e.turn ?? null;
+  if (turn && !entries.some((x) => x.uid === turn)) {
+    const i = order.findIndex((cb) => cb.uid === turn);
+    turn = [...order.slice(i + 1), ...order.slice(0, i)].find((cb) => entries.some((x) => x.uid === cb.uid))?.uid ?? null;
+  }
+  const running = e.round > 0 && entries.length > 0;
+  const sig = JSON.stringify(running ? [e.campaignId, e.name, e.round, turn, entries] : [e.campaignId, "off"]);
+  const last = useRef<string>("");
+  useEffect(() => {
+    if (sig === last.current) return;
+    const first = !last.current;
+    last.current = sig;
+    // an encounter that hasn't started yet: nothing to clear unless it was running a moment ago
+    if (!running && first) return;
+    const t = setTimeout(() => {
+      (running
+        ? publishTurns({ encounterId: e.id, campaignId: e.campaignId!, title: e.name, round: e.round, turn, entries })
+        : publishTurns({ encounterId: e.id, campaignId: e.campaignId ?? null, clear: true })
+      ).catch(() => { last.current = ""; /* tried again on the next change */ });
+    }, 300);
+    return () => clearTimeout(t);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 // ===================================================================== the list
 export function EncounterList() {
   const enc = useEncounters();
@@ -161,6 +204,7 @@ export function EncounterView() {
   const enc = useEncounters();
   const content = useContent();
   const chars = useCharacters();
+  const session = useSession();
   const creatures = useCreatures();
   const [tab, setTabState] = useState<Tab>(() => { const t = new URLSearchParams(location.search).get("tab"); return t === "run" || t === "loot" || t === "map" ? t : "build"; });
   // keep the open tab in the address, so a reload (or a link) comes back to it
@@ -422,6 +466,7 @@ export function EncounterView() {
     }, [cb.kind === "pc" ? cb.ref : undefined]);
   };
 
+  const condRules = conditionRules(content);
   const condsOf = (cb: Combatant) => (cb.kind === "pc" ? pcOf(cb)?.conditions || [] : cb.conditions || []);
   const toggleCond = (cb: Combatant, k: string) => {
     const had = condsOf(cb).includes(k);
@@ -587,7 +632,7 @@ export function EncounterView() {
         <span className="tag plain">HP {p.hpCur}/{p.hpMax}{p.temp ? ` + ${p.temp} temp` : ""}</span>
         <span className="tag plain">Speed {p.speed} ft.</span>
         <span className="tag plain">Passive Perception {p.passivePerception}</span>
-        <button className="sbtn sm ghost" onClick={() => roller.test(`${nameOf(cb)}: Initiative`, p.init)}>Initiative {fmt(p.init)}</button>
+        <span className="tag plain">Initiative {fmt(p.init)}</span>
         {p.concentration && <span className="tag plain">Concentrating: {p.concentration}</span>}
       </div>
       {p.hpCur === 0 && <p className="note">At 0 Hit Points · death saves: {p.deathS} successes, {p.deathF} failures (tracked on their sheet).</p>}
@@ -798,7 +843,7 @@ export function EncounterView() {
                     </span>
                     {conds.length > 0 && (
                       <div className="rowbtn" style={{ marginTop: 3 }}>
-                        {conds.map((k) => <button key={k} className="tag warn" title="Remove" onClick={() => toggleCond(cb, k)}>{k} ✕</button>)}
+                        {conds.map((k) => <CondTag key={k} name={k} rules={condRules} onRemove={() => toggleCond(cb, k)} />)}
                       </div>
                     )}
                   </div>
@@ -880,6 +925,9 @@ export function EncounterView() {
 
   return (
     <div className="sheetv encv">
+      {cloud && e.campaignId && session.isGm(e.campaignId) && (
+        <TurnPublisher e={e} order={order} em={mapState.em} tokenOf={(ref) => (ref ? chars.get(ref)?.c.tokenImage : undefined)} />
+      )}
       <div className="enchead">
         <div style={{ flex: 1, minWidth: 220 }}>
           <Link to="/encounters" className="note">← Encounters</Link>

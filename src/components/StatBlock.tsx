@@ -9,7 +9,7 @@ const ABILITIES = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wis
 const fmt = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`);
 
 export interface Roller {
-  /** A d20 test: an ability check, save, skill or initiative. */
+  /** A d20 test: an ability check, save or skill. */
   test: (title: string, bonus: number) => void;
   /** An attack roll, then its damage on demand. */
   attack: (title: string, toHit: number, damage: CreatureAction["damage"]) => void;
@@ -33,6 +33,7 @@ export function StatBlock({ st, roll, hp, head }: { st: CreatureStats; roll?: Ro
       )}
     </div>
   );
+  const hpDice = (st.hpText || "").match(/\(([^)]+)\)/)?.[1];
   return (
     <div className="formblock statblock">
       <div className="fbhead">
@@ -41,13 +42,18 @@ export function StatBlock({ st, roll, hp, head }: { st: CreatureStats; roll?: Ro
         </div>
         {head}
       </div>
-      <div className="fbtags" style={{ margin: "6px 0" }}>
-        <span className="tag plain">AC {st.ac}</span>
-        <span className="tag plain">HP {st.hpText || st.hp}</span>
-        <span className="tag plain">Speed {st.speedText}</span>
-        {roll && st.initiative !== undefined ? (
-          <button className="sbtn sm ghost" onClick={() => roll.test(`${st.name}: Initiative`, st.initiative!)}>Initiative {fmt(st.initiative)}</button>
-        ) : st.initiative !== undefined ? <span className="tag plain">Initiative {fmt(st.initiative)}</span> : null}
+      {/* the character sheet's look: a shield for AC, a notched plate for Initiative, and a heart for Hit Points */}
+      <div className="sbstats">
+        <span className="stat frm shield" title={`Armor Class ${st.ac}`}><div className="sl">AC</div><div className="sv2">{st.ac}</div></span>
+        <span className="stat frm heart" title={`Hit Points ${st.hpText || st.hp}`}>
+          <div className="sv2">{st.hp}</div><div className="sl">HP</div>
+        </span>
+        {/* initiative is rolled from the tracker's d20 button, so this just shows the bonus */}
+        {st.initiative !== undefined && <span className="stat frm notch"><div className="sl">Initiative</div><div className="sv2">{fmt(st.initiative)}</div></span>}
+        <div className="sbmore">
+          {hpDice && <span className="tag plain" title="Hit Point dice: the encounter can roll these instead of using the average">HP {hpDice}</span>}
+          <span className="tag plain">Speed {st.speedText}</span>
+        </div>
       </div>
       {hp}
       <div className="fbabil" style={{ marginTop: 8 }}>

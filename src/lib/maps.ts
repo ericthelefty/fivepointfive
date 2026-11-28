@@ -463,6 +463,8 @@ export interface MapPing {
   areas?: boolean;
   /** A player labelled their token (already saved). */
   note?: { uid: string; note?: string };
+  /** The turn order changed (already saved): sheets read it again. */
+  turn?: boolean;
 }
 
 /** Listen for map changes in a campaign. Returns the function that stops listening. */
