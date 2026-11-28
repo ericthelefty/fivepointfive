@@ -3730,7 +3730,6 @@ export default function Sheet() {
       )}
       <div className="smain">
         {cloud && sheetCampaign && <TurnTimeline campaignId={sheetCampaign} characterIds={[c.id]} />}
-        {cloud && sheetCampaign && <LiveMapLinks campaignId={sheetCampaign} label="The GM is showing a map. Open it:" />}
         {phoneTop}
         <section className="ident" {...bo("ident")}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
@@ -4338,6 +4337,8 @@ export default function Sheet() {
             {narrow && <button className="mx" aria-label="Close the Game Log" onClick={closeLog}>✕</button>}
           </div>
           {!narrow && trayEl}
+          {/* a map the GM is showing right now, pinned at the top of the log */}
+          {cloud && sheetCampaign && <LiveMapLinks campaignId={sheetCampaign} label="The GM is showing a map:" />}
           <div className="cards" aria-live="polite">
             {logView === "table" ? (
               tableLog.length === 0 ? <div className="empty">Rolls from everyone in the group show up here live.</div> : tableLog.map((e, i) => (

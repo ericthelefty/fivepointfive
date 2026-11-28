@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { CharToken } from "./CharToken.tsx";
-import { HEALTH_LOOK, healthClass, type Health } from "../lib/encounter.ts";
+import { healthClass } from "../lib/encounter.ts";
 import { Tip, TipsOn } from "../lib/tip.tsx";
 import { chime, turnsUntil, useTurnOrders, type TurnOrder } from "../lib/turns.ts";
 
@@ -91,15 +91,8 @@ function Timeline({ o, characterIds, muted, onMute }: { o: TurnOrder; characterI
           const now = x.uid === o.turn, mine = x.uid === me?.uid;
           return (
             <li key={x.uid} className={`tl-item ${now ? "tl-now" : ""} ${mine ? "tl-me" : ""} tl-${x.kind} ${healthClass(x.health)}`} aria-current={now ? "true" : undefined}>
-              {/* hover (or tap): who it is and, for an enemy, how hurt it looks */}
-              <Tip className="tl-hover" tip={
-                <span className="tl-card">
-                  <b>{x.name}</b>
-                  {x.health
-                    ? <><span className={`tl-look ${healthClass(x.health)}`}>{x.health}</span><span>{HEALTH_LOOK[x.health as Health]}</span></>
-                    : <span>{mine ? "You" : x.kind === "pc" ? "Character" : "In the fight"}{now ? " · their turn now" : ""}</span>}
-                </span>
-              }>
+              {/* hover (or tap) an enemy: how hurt it looks */}
+              <Tip className="tl-hover" tip={x.health ? <span className={`tl-look ${healthClass(x.health)}`}>{x.health}</span> : undefined}>
                 <span className="tl-tok">{x.kind === "pc" ? <CharToken name={x.name} stored={x.token} className="xs" /> : <span className="ctoken xs tl-foe" aria-hidden="true">{initials(x.name)}</span>}</span>
                 <span className="tl-name">{mine ? "You" : x.name}</span>
               </Tip>

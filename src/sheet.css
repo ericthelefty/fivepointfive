@@ -1279,3 +1279,6 @@ body.sheetbg-on { background: transparent !important; }
 .sheetv .identname { display: flex; gap: 16px; align-items: center; min-width: 0; }
 .sheetv .identname > div { min-width: 0; }
 
+/* the live map notice, pinned at the top of the Game Log */
+.sheetv .log > .livemaps { margin: 8px 10px 4px; font-size: 13px; }
+.sheetv .log > .livemaps .btn { padding: 3px 10px; }

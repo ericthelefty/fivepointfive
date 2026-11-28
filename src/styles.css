@@ -553,11 +553,12 @@ body.mapopen { overflow: hidden; }
 .tl-mute { all: unset; cursor: pointer; font-size: 14px; padding: 0 2px; opacity: .8; }
 .tl-mute:hover, .tl-mute:focus-visible { opacity: 1; }
 .tl-row { list-style: none; margin: 2px 0 0; padding: 10px 6px 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
-.tl-item { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 8px; opacity: .8; }
+.tl-item { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 8px; }
 .tl-item .tl-name { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--s-mut, #a69b92); }
-.tl-item.tl-me { background: var(--s-panel3, #2f2932); opacity: 1; }
+.tl-item.tl-me { background: var(--s-panel3, #2f2932); }
+/* the others are a little dimmer (on their token and name, not the item, so a hover card stays fully opaque) */
+.tl-item:not(.tl-me):not(.tl-now) .tl-tok, .tl-item:not(.tl-me):not(.tl-now) .tl-name { opacity: .8; }
 .tl-item.tl-me .tl-name { color: inherit; font-weight: 700; }
-.tl-item.tl-now { opacity: 1; }
 .tl-item.tl-now .tl-name { color: var(--s-gold, #e3b25e); font-weight: 700; }
 .tl-foe { border-color: #b4474a; border-style: solid; color: #e8b4b0; }
 .turnalert { position: fixed; z-index: 900; top: 16px; left: 50%; translate: -50% 0; width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--s-gold, #e3b25e); background: linear-gradient(180deg, var(--s-panel2, #262128), var(--s-panel, #1d191f)); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 18px rgba(227, 178, 94, .3); animation: turnalert-in .35s ease-out; }
@@ -628,9 +629,9 @@ body.mapopen { overflow: hidden; }
 
 /* the timeline's hover card */
 .tl-item .tl-hover { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; text-decoration: none; cursor: default; outline-offset: 2px; }
-.tipbox .tl-card { display: grid; gap: 2px; }
-.tipbox .tl-card b { font-size: 13px; }
-.tipbox .tl-look { justify-self: start; padding: 0 7px; border-radius: 5px; font-weight: 700; font-size: 12px; line-height: 1.6; color: #fff; }
+/* just the status label, in a small pill */
+.tipbox:has(.tl-look) { padding: 3px; border-radius: 7px; opacity: 1; }
+.tipbox .tl-look { display: block; padding: 0 7px; border-radius: 5px; font-weight: 700; font-size: 11.5px; line-height: 1.7; color: #fff; white-space: nowrap; }
 .tipbox .tl-look.hl-fresh { background: #2f7a43; }
 .tipbox .tl-look.hl-bruised { background: #8a6d12; }
 .tipbox .tl-look.hl-bloodied { background: #b0561c; }
