@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { GridEditor } from "./Maps.tsx";
+import { TurnTimeline } from "../components/TurnTimeline.tsx";
 import MapBoard, { type MapTool, type Ping } from "../components/MapBoard.tsx";
 import { MapIcon } from "../components/MapIcons.tsx";
 import { AreaPanel, defaultAreaSettings, newArea, type AreaSettings } from "../components/AreaPanel.tsx";
@@ -363,6 +364,7 @@ export function EncounterMapTab({ e, st, onExit, onCondition }: { e: Encounter; 
         <input ref={file} type="file" accept="image/*" hidden onChange={(ev) => upload(ev.target.files?.[0])} />
         <button className="mtbtn" disabled={uploading} onClick={() => file.current?.click()}>{uploading ? "Uploading…" : "Upload a map"}</button>
       </div>
+      {e.campaignId && <TurnTimeline campaignId={e.campaignId} characterIds={[]} encounterId={e.id} />}
       <div className="mapstage">
         <MapBoard url={url} width={map.width} height={map.height} grid={g} tokens={em.tokens} fog={em.fog} gm tool={tool} brush={brush} fogReveal={fogReveal} blocks={blocks} selBlock={selBlock} turn={em.turn} selected={sel}
           onBlockAdd={(b) => { const id = Date.now().toString(36); fogDo((f) => setBlocks(f, [...(f.blocks || []), normBlock({ ...b, id })])); setSelBlock(id); }}
@@ -509,6 +511,7 @@ export function PlayerMap() {
         {v.gm && <span className="mtinfo">What your players see</span>}
         {v.gm && <Link className="mtbtn" to={`/encounters/${v.encounterId}?tab=map`}>Open in Encounters</Link>}
       </div>
+      <TurnTimeline campaignId={v.campaignId} characterIds={v.mine || []} encounterId={v.encounterId} />
       <div className="mapstage">
         <MapBoard url={url} width={map.width} height={map.height} grid={map.grid} tokens={tokens} fog={v.fog} gm={false} tool={tool} turn={v.turn} color={me} pings={pings}
           canDrag={canDrag} selected={selTok} onSelect={setSelTok}

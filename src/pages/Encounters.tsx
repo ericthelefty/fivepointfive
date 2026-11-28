@@ -119,22 +119,25 @@ function TurnPublisher({ e, order, em, tokenOf }: { e: Encounter; order: Combata
     turn = [...order.slice(i + 1), ...order.slice(0, i)].find((cb) => entries.some((x) => x.uid === cb.uid))?.uid ?? null;
   }
   const running = e.round > 0 && entries.length > 0;
-  const sig = JSON.stringify(running ? [e.campaignId, e.name, e.round, turn, entries] : [e.campaignId, "off"]);
-  const last = useRef<string>("");
+  const sig = JSON.stringify(running ? [e.id, e.campaignId, e.name, e.round, turn, entries] : [e.id, e.campaignId, "off"]);
+  const [retry, setRetry] = useState(0);
+  // true at first, so opening a fight that isn't running clears any order left over from before (a restart elsewhere)
+  const wasRunning = useRef(true);
+  // only when the order itself changes (the page redraws far more often than that); a quick run of changes saves once
   useEffect(() => {
-    if (sig === last.current) return;
-    const first = !last.current;
-    last.current = sig;
-    // an encounter that hasn't started yet: nothing to clear unless it was running a moment ago
-    if (!running && first) return;
+    // an encounter that hasn't started: nothing to clear unless it was running a moment ago
+    if (!running && !wasRunning.current) return;
     const t = setTimeout(() => {
       (running
         ? publishTurns({ encounterId: e.id, campaignId: e.campaignId!, title: e.name, round: e.round, turn, entries })
         : publishTurns({ encounterId: e.id, campaignId: e.campaignId ?? null, clear: true })
-      ).catch(() => { last.current = ""; /* tried again on the next change */ });
+      ).then(() => { wasRunning.current = running; }, (err) => {
+        console.warn("Couldn’t share the turn order:", err);
+        setTimeout(() => setRetry((n) => n + 1), 5000);
+      });
     }, 300);
     return () => clearTimeout(t);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sig, retry]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -224,6 +227,7 @@ export function EncounterView() {
   const [crMax, setCrMax] = useState("");
   const [preview, setPreview] = useState<string>();
   const [sel, setSel] = useState<string>();
+  const sidePanel = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("normal");
   const [other, setOther] = useState({ name: "", init: "", ac: "", hp: "" });
   // lines for the characters' own game logs, saved together after each click (see `log`)
@@ -621,6 +625,12 @@ export function EncounterView() {
 
   // --------------------------------------------------------------- run view
   const selCb = e.combatants.find((c) => c.uid === (sel || e.turn)) || order[0];
+  // show someone's stat block; on a narrow screen it's below the order, so bring it into view
+  const pick = (uid: string) => {
+    setSel(uid);
+    const el = sidePanel.current;
+    if (el && window.matchMedia("(max-width: 900px)").matches) requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const pcPanel = (cb: Combatant, p: PcCombat) => (
     <div className="formblock">
       <div className="fbhead">
@@ -826,14 +836,15 @@ export function EncounterView() {
               const isTurn = cb.uid === e.turn;
               const down = h && h.cur === 0;
               return (
-                <div key={cb.uid} className={`trow ${isTurn ? "turn" : ""} ${selCb?.uid === cb.uid ? "sel" : ""} ${cb.out || cb.surrendered ? "out" : ""}`}>
+                <div key={cb.uid} className={`trow ${isTurn ? "turn" : ""} ${selCb?.uid === cb.uid ? "sel" : ""} ${cb.out || cb.surrendered ? "out" : ""}`}
+                  onClick={(x) => { if (!(x.target as HTMLElement).closest("input, button, select, textarea, a, label")) pick(cb.uid); }}>
                   <div className="initcell">
                   <input className="initbox" type="number" inputMode="numeric" aria-label={`Initiative for ${nameOf(cb)}`} value={cb.init ?? ""} placeholder="–"
                     onChange={(x) => setCb(cb.uid, { init: x.target.value === "" ? undefined : +x.target.value })} />
                   <button className="initroll" aria-label={`Roll initiative for ${nameOf(cb)}`} title={`Roll initiative: d20 ${fmt(bonusOf(cb))}`} onClick={() => rollInit(cb.uid)}>d20</button>
                   </div>
                   <div className="tmain">
-                    <button className="tname linkish" onClick={() => setSel(cb.uid)}>
+                    <button className="tname linkish" onClick={() => pick(cb.uid)}>
                       {isTurn && <span aria-label="Their turn">▶ </span>}
                       {cb.kind === "pc" && <CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="xs" />}<b>{nameOf(cb)}</b>
                     </button>
@@ -888,6 +899,7 @@ export function EncounterView() {
             {(["normal", "adv", "dis"] as const).map((m) => <button key={m} className={`sbtn sm ${mode === m ? "gold" : "ghost"}`} aria-pressed={mode === m} onClick={() => setMode(m)}>{m === "normal" ? "Normal" : m === "adv" ? "Advantage" : "Disadvantage"}</button>)}
           </div>
         </div>
+        <div ref={sidePanel} className="encsel">
         {selCb && (selCb.kind === "monster" && stOf(selCb) ? (
           <StatBlock st={stOf(selCb)!} roll={roller} head={<span className="mut">{nameOf(selCb)}{selCb.uid === e.turn ? " · their turn" : ""}</span>} />
         ) : selCb.kind === "pc" && pcOf(selCb) ? pcPanel(selCb, pcOf(selCb)!) : selCb.kind === "pc" ? (
@@ -896,12 +908,13 @@ export function EncounterView() {
           <div className="formblock">
             <div className="fbhead"><b className="fbname">{selCb.name}</b></div>
             <div className="rowbtn" style={{ marginTop: 6 }}>
-              <button className="sbtn sm ghost" onClick={() => roller.test(`${selCb.name}: Initiative`, selCb.initBonus ?? 0)}>Initiative {fmt(selCb.initBonus ?? 0)}</button>
+              <span className="tag plain">Initiative {fmt(selCb.initBonus ?? 0)}</span>
               <button className="sbtn sm ghost" onClick={() => roller.test(`${selCb.name}: d20`, 0)}>Roll d20</button>
             </div>
             <label className="field" style={{ marginTop: 8 }}>Notes<textarea rows={3} value={selCb.note || ""} onChange={(x) => setCb(selCb.uid, { note: x.target.value || undefined })} /></label>
           </div>
         ))}
+        </div>
         <div className="spanel enclog">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <h3 style={{ margin: 0 }}>Roll log</h3>

@@ -485,12 +485,14 @@
 .sheetv .encround .disp { font-size: 26px; color: var(--s-gold); }
 .sheetv .encround .sl, .sheetv .fbab .sl { text-transform: uppercase; font-size: 11px; letter-spacing: .06em; color: var(--s-mut); }
 .sheetv .tracker { padding: 6px; }
-.sheetv .trow { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(170px, auto) auto; gap: 10px; align-items: center; padding: 8px; border-radius: 9px; border: 1px solid transparent; }
-.sheetv .trow + .trow { margin-top: 4px; }
+.sheetv .trow { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(170px, auto) auto; gap: 10px; align-items: center; padding: 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--s-well2); cursor: pointer; transition: border-color .12s, background .12s; }
+.sheetv .trow + .trow { margin-top: 6px; }
+.sheetv .trow:hover { border-color: var(--s-gold2); }
 .sheetv .fbwho { display: flex; align-items: center; gap: 10px; }
 .sheetv .trow .tname { display: inline-flex; align-items: center; gap: 7px; }
-.sheetv .trow.sel { background: var(--s-panel2); }
+.sheetv .trow.sel { background: var(--s-panel3); border-color: var(--s-gold2); box-shadow: inset 3px 0 0 var(--s-gold2); }
 .sheetv .trow.turn { border-color: var(--s-gold); background: linear-gradient(90deg, #3a2c14, var(--s-panel2) 60%); }
+.sheetv .trow.turn.sel { box-shadow: inset 3px 0 0 var(--s-gold), 0 0 0 1px var(--s-gold); }
 .sheetv .trow.out { opacity: .5; }
 .sheetv .trow.out .tname b { text-decoration: line-through; }
 .sheetv .initbox { width: 56px; height: 44px; text-align: center; font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 700; padding: 0; }
@@ -1274,28 +1276,3 @@ body.sheetbg-on { background: transparent !important; }
 .sheetv .identname { display: flex; gap: 16px; align-items: center; min-width: 0; }
 .sheetv .identname > div { min-width: 0; }
 
-/* the initiative order across the top of the sheet during a fight (TurnTimeline) */
-.sheetv .turnline { border: 1px solid var(--s-gold2); border-radius: 10px; background: linear-gradient(180deg, var(--s-panel2), var(--s-panel)); padding: 8px 10px 6px; margin: 0 0 12px; }
-.sheetv .turnline.next { border-color: var(--s-gold); box-shadow: 0 0 0 1px var(--s-gold) inset; }
-.sheetv .turnline.mine { border-color: var(--s-grn); box-shadow: 0 0 0 1px var(--s-grn) inset, 0 0 14px rgba(108, 191, 125, .25); }
-.sheetv .tl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
-.sheetv .tl-status { margin-left: auto; font-weight: 700; color: var(--s-gold); }
-.sheetv .turnline.mine .tl-status { color: var(--s-grn); }
-.sheetv .tl-mute { all: unset; cursor: pointer; font-size: 14px; padding: 0 2px; opacity: .8; }
-.sheetv .tl-mute:hover, .sheetv .tl-mute:focus-visible { opacity: 1; }
-.sheetv .tl-row { list-style: none; margin: 6px 0 0; padding: 4px 2px 6px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
-.sheetv .tl-item { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 8px; opacity: .8; }
-.sheetv .tl-item .tl-name { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--s-mut); }
-.sheetv .tl-item.tl-me { background: var(--s-panel3); opacity: 1; }
-.sheetv .tl-item.tl-me .tl-name { color: inherit; font-weight: 700; }
-.sheetv .tl-item.tl-now { opacity: 1; outline: 2px solid var(--s-gold); outline-offset: -2px; }
-.sheetv .tl-item.tl-now .tl-name { color: var(--s-gold); font-weight: 700; }
-.sheetv .tl-foe { border-color: #b4474a; border-style: solid; color: #e8b4b0; }
-.sheetv .turnalert { position: fixed; z-index: 900; top: 16px; left: 50%; translate: -50% 0; width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--s-gold); background: linear-gradient(180deg, var(--s-panel2), var(--s-panel)); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 18px rgba(227, 178, 94, .3); animation: turnalert-in .35s ease-out; }
-.sheetv .turnalert b { font-size: 17px; color: var(--s-gold); font-family: Cinzel, Georgia, serif; }
-.sheetv .turnalert .ta-icon { font-size: 26px; }
-.sheetv .turnalert .ta-sub { font-size: 12.5px; color: var(--s-mut); margin-top: 2px; }
-.sheetv .turnalert .ta-x { all: unset; cursor: pointer; margin-left: auto; padding: 2px 6px; opacity: .75; }
-.sheetv .turnalert .ta-x:hover, .sheetv .turnalert .ta-x:focus-visible { opacity: 1; }
-@keyframes turnalert-in { from { opacity: 0; transform: translateY(-14px) scale(.97); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .sheetv .turnalert { animation: none; } }

@@ -3729,7 +3729,7 @@ export default function Sheet() {
         </div>
       )}
       <div className="smain">
-        {cloud && sheetCampaign && <TurnTimeline campaignId={sheetCampaign} characterId={c.id} />}
+        {cloud && sheetCampaign && <TurnTimeline campaignId={sheetCampaign} characterIds={[c.id]} />}
         {cloud && sheetCampaign && <LiveMapLinks campaignId={sheetCampaign} label="The GM is showing a map. Open it:" />}
         {phoneTop}
         <section className="ident" {...bo("ident")}>
