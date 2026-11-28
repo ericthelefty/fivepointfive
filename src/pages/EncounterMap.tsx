@@ -465,7 +465,6 @@ export function PlayerMap() {
   const [pings, addPing] = usePings();
   const url = useMapImage(v?.map?.path);
   const me = colorOf(session.user?.id);
-  useFullWindow(!!v?.map);
   const areas = useAreas(id, v?.campaignId, session.user?.id, !!v?.gm);
   const images = useTokenImages(v?.tokens);
   const [areaSet, setAreaSet] = useState<AreaSettings>(defaultAreaSettings);
@@ -474,12 +473,28 @@ export function PlayerMap() {
   const [selTok, setSelTok] = useState<string | null>(null);
   const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const load = useCallback(() => { if (id) viewEncounterMap(id).then(setV, (e) => setErr(e.message)); }, [id]);
+  // the campaign and title stay known after the GM hides the map, so the page hears when it's shown again
+  const [seen, setSeen] = useState<{ campaignId: string; title: string } | null>(null);
+  /** The GM hid the map while it was open here. */
+  const [hidden, setHidden] = useState(false);
+  useFullWindow(!!v?.map || hidden);
+  const load = useCallback(() => {
+    if (!id) return;
+    viewEncounterMap(id).then((x) => {
+      setV((cur) => {
+        if (cur?.map && !x?.map) setHidden(true);
+        if (x?.map) setHidden(false);
+        return x;
+      });
+      if (x) setSeen({ campaignId: x.campaignId, title: x.title });
+    }, (e) => setErr(e.message));
+  }, [id]);
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load]);
   const reload = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const campaignId = v?.campaignId || seen?.campaignId;
   useEffect(() => {
-    if (!v?.campaignId) return;
-    return onMapChange(v.campaignId, (p) => {
+    if (!campaignId) return;
+    return onMapChange(campaignId, (p) => {
       if (p.encounterId !== id) return;
       if (p.ping) { addPing(p.ping.px, p.ping.py, colorOf(p.ping.who)); return; }
       if (p.areas) return; // areas look themselves up (useAreas)
@@ -488,9 +503,28 @@ export function PlayerMap() {
       clearTimeout(reload.current);
       reload.current = setTimeout(load, p.move ? 1200 : 150);
     });
-  }, [v?.campaignId, id, load, addPing]);
+  }, [campaignId, id, load, addPing]);
 
   if (v === undefined) return <div className="panel">{err || "Loading…"}</div>;
+  if ((!v || !v.map) && hidden && seen) {
+    // hidden mid-fight: the map goes blank (the turn order stays) until the GM shows it again, which brings it straight back
+    return (
+      <div className="mapfull" role="dialog" aria-label={`Map: ${seen.title || "Map"}`}>
+        <div className="maptop">
+          <Link className="mtbtn" to="/" title="Back to your characters">←</Link>
+          <b className="mttitle">{seen.title || "Map"}</b>
+          <span className="mtgrow" />
+        </div>
+        <TurnTimeline campaignId={seen.campaignId} characterIds={v?.mine || []} encounterId={id} />
+        <div className="mapstage maphidden">
+          <div className="maphidemsg" role="alert">
+            <b>The GM has hidden the map.</b>
+            <span>It comes back here as soon as they show it again. Keep this tab open.</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!v || !v.map) return <div className="panel">The GM isn’t showing this map right now. <Link to="/">Back to your characters</Link></div>;
 
   const map = v.map;

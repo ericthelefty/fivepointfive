@@ -858,7 +858,9 @@ export function EncounterView() {
                   <div className="tmain">
                     <button className="tname linkish" onClick={() => pick(cb.uid)}>
                       {isTurn && <span aria-label="Their turn">▶ </span>}
-                      {cb.kind === "pc" && <CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="xs" />}<b>{nameOf(cb)}</b>
+                      {cb.kind === "pc"
+                        ? <span className="trtok"><CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="xs" /></span>
+                        : <span className="trtok"><span className={`ctoken xs ${cb.kind === "monster" ? "tl-foe" : ""}`} aria-hidden="true">{nameOf(cb).replace(/\s+\d+$/, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span></span>}<b>{nameOf(cb)}</b>
                     </button>
                     <span className="note">
                       {cb.kind === "pc" ? "Character" : cb.kind === "monster" ? `CR ${stOf(cb)?.crText ?? "?"}` : "Other"}

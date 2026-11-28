@@ -89,7 +89,7 @@ function Timeline({ o, characterIds, muted, onMute }: { o: TurnOrder; characterI
           const now = x.uid === o.turn, mine = x.uid === me?.uid;
           return (
             <li key={x.uid} className={`tl-item ${now ? "tl-now" : ""} ${mine ? "tl-me" : ""} tl-${x.kind}`} aria-current={now ? "true" : undefined} title={x.name}>
-              {x.kind === "pc" ? <CharToken name={x.name} stored={x.token} className="xs" /> : <span className="ctoken xs tl-foe" aria-hidden="true">{initials(x.name)}</span>}
+              <span className="tl-tok">{x.kind === "pc" ? <CharToken name={x.name} stored={x.token} className="xs" /> : <span className="ctoken xs tl-foe" aria-hidden="true">{initials(x.name)}</span>}</span>
               <span className="tl-name">{mine ? "You" : x.name}</span>
             </li>
           );

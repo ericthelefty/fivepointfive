@@ -411,6 +411,10 @@ body.mapopen { overflow: hidden; }
 .mapfull { position: fixed; inset: 0; z-index: 800; display: flex; flex-direction: column; background: #1b1820; color: #f2eadf; }
 .mapfull .mapstage { flex: 1; height: auto; min-height: 0; }
 .mapfull .mapboard { border-radius: 0; }
+.mapfull .maphidden { display: grid; place-items: center; background: #141117; }
+.maphidemsg { display: grid; gap: 6px; text-align: center; max-width: 360px; padding: 18px 22px; border: 1px solid #a97c33; border-radius: 12px; background: #1d191f; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: turnalert-in .3s ease-out; }
+.maphidemsg b { font: 600 18px/1.3 Cinzel, Georgia, serif; color: #e3b25e; }
+.maphidemsg span { font-size: 13px; color: #a69b92; }
 .maptop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; background: #141116; border-bottom: 1px solid rgba(255, 255, 255, .1); }
 .maptop .mchk { color: #f2eadf; font-size: 14px; }
 .maptop select { background: #2a2430; color: #f2eadf; border: 1px solid rgba(255, 255, 255, .18); border-radius: 8px; min-height: 34px; padding: 0 8px; max-width: 46vw; }
@@ -548,7 +552,7 @@ body.mapopen { overflow: hidden; }
 .turnline.mine .tl-status { color: var(--s-grn, #6cbf7d); }
 .tl-mute { all: unset; cursor: pointer; font-size: 14px; padding: 0 2px; opacity: .8; }
 .tl-mute:hover, .tl-mute:focus-visible { opacity: 1; }
-.tl-row { list-style: none; margin: 6px 0 0; padding: 4px 2px 6px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.tl-row { list-style: none; margin: 2px 0 0; padding: 10px 6px 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
 .tl-item { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 8px; opacity: .8; }
 .tl-item .tl-name { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--s-mut, #a69b92); }
 .tl-item.tl-me { background: var(--s-panel3, #2f2932); opacity: 1; }
@@ -567,6 +571,26 @@ body.mapopen { overflow: hidden; }
 /* on the map: a slim strip under the top bar */
 .mapfull .turnline { margin: 0; border-radius: 0; border-width: 0 0 1px; padding: 4px 10px 2px; box-shadow: none; }
 .mapfull .turnline.next, .mapfull .turnline.mine { box-shadow: none; border-bottom-width: 2px; }
-.mapfull .tl-row { margin-top: 2px; padding: 2px 2px 4px; }
+.mapfull .tl-row { margin-top: 0; padding: 8px 6px 6px; }
 .mapfull .tl-item { width: 64px; padding: 2px; }
 .mapfull .turnalert { top: 60px; }
+
+/* whose turn it is: a glowing ring circling their token (timeline, and the GM's tracker) */
+.tl-tok, .trtok { position: relative; display: inline-grid; place-items: center; border-radius: 50%; }
+.tl-now .tl-tok::before, .turn .trtok::before {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 55%, #e3b25e 80%, #fff3d0 92%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: turnspin 1.6s linear infinite;
+}
+.tl-now .tl-tok::after, .turn .trtok::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 6px 1px rgba(227, 178, 94, .5); animation: turnglow 1.6s ease-in-out infinite;
+}
+@keyframes turnspin { to { transform: rotate(1turn); } }
+@keyframes turnglow { 50% { box-shadow: 0 0 10px 2px rgba(227, 178, 94, .8); } }
+@media (prefers-reduced-motion: reduce) {
+  .tl-now .tl-tok::before, .turn .trtok::before { animation: none; background: #e3b25e; }
+  .tl-now .tl-tok::after, .turn .trtok::after { animation: none; }
+}
