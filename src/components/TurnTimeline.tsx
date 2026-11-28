@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { CharToken } from "./CharToken.tsx";
-import { healthText, type Health } from "../lib/encounter.ts";
+import { healthClass, healthText, type Health } from "../lib/encounter.ts";
 import { chime, turnsUntil, useTurnOrders, type TurnOrder } from "../lib/turns.ts";
 
 const MUTE_KEY = "fivepointfive:turn-chime-off";
@@ -89,7 +89,7 @@ function Timeline({ o, characterIds, muted, onMute }: { o: TurnOrder; characterI
         {o.entries.map((x) => {
           const now = x.uid === o.turn, mine = x.uid === me?.uid;
           return (
-            <li key={x.uid} className={`tl-item ${now ? "tl-now" : ""} ${mine ? "tl-me" : ""} tl-${x.kind}`} aria-current={now ? "true" : undefined} title={x.health ? `${x.name} — ${healthText(x.health as Health)}` : x.name}>
+            <li key={x.uid} className={`tl-item ${now ? "tl-now" : ""} ${mine ? "tl-me" : ""} tl-${x.kind} ${healthClass(x.health)}`} aria-current={now ? "true" : undefined} title={x.health ? `${x.name} — ${healthText(x.health as Health)}` : x.name}>
               <span className="tl-tok">{x.kind === "pc" ? <CharToken name={x.name} stored={x.token} className="xs" /> : <span className="ctoken xs tl-foe" aria-hidden="true">{initials(x.name)}</span>}</span>
               <span className="tl-name">{mine ? "You" : x.name}</span>
             </li>

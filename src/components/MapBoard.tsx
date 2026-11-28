@@ -3,7 +3,7 @@
  * fingers) and zoom (wheel, pinch, or the buttons). What a drag does depends on the tool: move tokens, uncover or cover
  * fog, measure, or point at a spot for everyone.
  */
-import { HEALTH_LOOK, type Health } from "../lib/encounter.ts";
+import { HEALTH_LOOK, healthClass, type Health } from "../lib/encounter.ts";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { MapIcon } from "./MapIcons.tsx";
 import { AIMED, aimPoint, areaOutline, areaSquares, areaTokens, inArea, snapCenter, type Area, type AreaKind } from "../lib/areas.ts";
@@ -424,6 +424,10 @@ export default function MapBoard(p: Props) {
                 {(turn || sel) && <circle cx={cx} cy={cy} r={rad + u * 0.07} fill="none" stroke={turn ? "#f2cd85" : "#fff"} strokeWidth={u * 0.06} strokeDasharray={sel && !turn ? `${u * 0.12} ${u * 0.08}` : undefined} />}
                 {(t.conds || []).map((k, i) => <circle key={k} cx={cx} cy={cy} r={rad + u * (0.075 + i * 0.075)} fill="none" stroke={condColor(k)} strokeWidth={u * 0.06} pointerEvents="none"><title>{k}</title></circle>)}
                 {hits.map((h, i) => <circle key={i} cx={cx} cy={cy} r={rad + u * (0.12 + ((t.conds?.length || 0) + i) * 0.09)} fill="none" stroke={h.color} strokeWidth={u * 0.07} strokeDasharray={h.shown ? undefined : `${u * 0.1} ${u * 0.07}`} pointerEvents="none" />)}
+                {/* Death's door: a slow red heartbeat behind the token */}
+                {t.health === "Death’s door" && !t.out && <circle className="mtdying" cx={cx} cy={cy} r={rad + u * 0.02} fill="none" stroke="#d9302a" strokeWidth={u * 0.1} pointerEvents="none" />}
+                {/* the token's face loses colour and reddens as it gets hurt */}
+                <g className={`mtbody ${t.out ? "" : healthClass(t.health)}`}>
                 <circle cx={cx} cy={cy} r={rad} fill={KIND_FILL[t.kind]} stroke="#0b090d" strokeWidth={u * 0.04} />
                 {p.images?.[t.uid] ? (
                   <>
@@ -431,6 +435,8 @@ export default function MapBoard(p: Props) {
                     <image href={p.images[t.uid]} x={cx - rad * 0.9} y={cy - rad * 0.9} width={rad * 1.8} height={rad * 1.8} clipPath={`url(#tokclip${id}${t.uid})`} preserveAspectRatio="xMidYMid slice" />
                   </>
                 ) : <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(rad * 0.82, u * 0.36 * Math.min(t.size, 2))} fill="#fff8ea" fontWeight={700}>{tokenLabel(t.name)}</text>}
+                {t.health && t.health !== "Unscathed" && !t.out && <circle className="mthurt" cx={cx} cy={cy} r={rad * 0.96} pointerEvents="none" />}
+                </g>
                 {t.out && <path d={`M ${cx - rad * 0.6} ${cy - rad * 0.6} L ${cx + rad * 0.6} ${cy + rad * 0.6} M ${cx + rad * 0.6} ${cy - rad * 0.6} L ${cx - rad * 0.6} ${cy + rad * 0.6}`} stroke="#0b090d" strokeWidth={u * 0.08} strokeLinecap="round" />}
                 <title>{t.name}{t.health ? ` — ${t.health}: ${HEALTH_LOOK[t.health as Health] || ""}` : ""}{t.conds?.length ? ` — ${t.conds.join(", ")}` : ""}{hits.length ? " (in an area of effect)" : ""}{t.note ? ` — ${t.note}${t.noteGm ? " (GM only)" : ""}` : ""}{t.hidden ? " (hidden from players)" : ""}{t.out ? " (out of the fight)" : ""}</title>
               </g>

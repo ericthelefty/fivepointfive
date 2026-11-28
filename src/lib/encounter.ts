@@ -132,6 +132,8 @@ export function healthOf(cur: number, max: number): Health | undefined {
   if (cur > max / 10) return "Battered";
   return "Death’s door";
 }
+/** A class name for each step ("hl-bloodied"), for the darkening and the Death's door pulse. */
+export const healthClass = (h?: string) => (h ? `hl-${({ "Unscathed": "fresh", "Bruised": "bruised", "Bloodied": "bloodied", "Battered": "battered", "Death’s door": "dying" } as Record<string, string>)[h] || "fresh"}` : "");
 export const healthText = (h?: Health) => (h ? `${h}: ${HEALTH_LOOK[h]}` : "");
 
 // ------------------------------------------------------------------ turn order

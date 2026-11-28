@@ -594,3 +594,34 @@ body.mapopen { overflow: hidden; }
   .tl-now .tl-tok::before, .turn .trtok::before { animation: none; background: #e3b25e; }
   .tl-now .tl-tok::after, .turn .trtok::after { animation: none; }
 }
+
+/* how hurt an enemy looks: the token fades and reddens step by step; at Death's door it pulses like a heartbeat */
+.mapboard .mtbody { transition: filter .4s; }
+.mapboard .mtbody.hl-bruised { filter: saturate(.8); }
+.mapboard .mtbody.hl-bloodied { filter: saturate(.55) brightness(.96); }
+.mapboard .mtbody.hl-battered { filter: saturate(.3) brightness(.9); }
+.mapboard .mtbody.hl-dying { filter: saturate(.1) brightness(.84); }
+.mapboard .mthurt { fill: #b3141a; mix-blend-mode: multiply; opacity: 0; }
+.mapboard .hl-bruised .mthurt { opacity: .08; }
+.mapboard .hl-bloodied .mthurt { opacity: .22; }
+.mapboard .hl-battered .mthurt { opacity: .38; }
+.mapboard .hl-dying .mthurt { opacity: .5; }
+.mapboard .mtdying { animation: dyingbeat 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes dyingbeat { 0%, 100% { opacity: .15; } 15% { opacity: .9; } 30% { opacity: .3; } 45% { opacity: .75; } }
+
+.tl-item .tl-tok .ctoken { position: relative; transition: filter .4s; }
+.tl-item .tl-tok .ctoken::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #b3141a; mix-blend-mode: multiply; opacity: 0; pointer-events: none; }
+.tl-item.hl-bruised .tl-tok .ctoken { filter: saturate(.8); }
+.tl-item.hl-bruised .tl-tok .ctoken::after { opacity: .08; }
+.tl-item.hl-bloodied .tl-tok .ctoken { filter: saturate(.55) brightness(.96); }
+.tl-item.hl-bloodied .tl-tok .ctoken::after { opacity: .22; }
+.tl-item.hl-battered .tl-tok .ctoken { filter: saturate(.3) brightness(.9); }
+.tl-item.hl-battered .tl-tok .ctoken::after { opacity: .38; }
+.tl-item.hl-dying .tl-tok .ctoken { filter: saturate(.1) brightness(.84); }
+.tl-item.hl-dying .tl-tok { animation: dyingglow 1.5s ease-in-out infinite; }
+.tl-item.hl-dying .tl-tok .ctoken::after { opacity: .5; }
+@keyframes dyingglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 48, 42, 0); } 15% { box-shadow: 0 0 7px 2px rgba(217, 48, 42, .85); } 30% { box-shadow: 0 0 3px 1px rgba(217, 48, 42, .3); } 45% { box-shadow: 0 0 6px 2px rgba(217, 48, 42, .7); } }
+@media (prefers-reduced-motion: reduce) {
+  .mapboard .mtdying { animation: none; opacity: .6; }
+  .tl-item.hl-dying .tl-tok { animation: none; box-shadow: 0 0 5px 1px rgba(217, 48, 42, .7); }
+}
