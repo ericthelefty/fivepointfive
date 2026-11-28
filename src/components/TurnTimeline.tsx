@@ -66,7 +66,7 @@ function Timeline({ o, characterIds, muted, onMute }: { o: TurnOrder; characterI
     const el = row.current?.querySelector<HTMLElement>(".tl-now");
     if (el && row.current) row.current.scrollTo({ left: el.offsetLeft - row.current.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
   }, [o.turn]);
-  const status = n === 0 ? "It’s your turn!" : n === 1 ? "You’re up next" : n !== undefined ? `Your turn in ${n} turns` : "";
+  const status = n === 0 ? "It’s your turn!" : n === 1 ? "You’re up next" : n !== undefined ? `You’re up in ${n} turns` : "";
   return (
     <>
     {alert && (
