@@ -53,6 +53,21 @@ function Timeline({ o, characterIds }: { o: TurnOrder; characterIds: string[] })
     const el = row.current?.querySelector<HTMLElement>(".tl-now");
     if (el && row.current) row.current.scrollTo({ left: el.offsetLeft - row.current.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
   }, [o.turn]);
+  // fade an edge when there are more combatants off that side (so a phone shows the bar keeps going)
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const check = () => {
+      const left = el.scrollLeft > 2, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+    };
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => { el.removeEventListener("scroll", check); ro.disconnect(); };
+  }, [o.entries.length]);
   return (
     <>
     {alert && (
@@ -63,7 +78,7 @@ function Timeline({ o, characterIds }: { o: TurnOrder; characterIds: string[] })
       </div>
     )}
     <div className={`turnline ${n === 0 ? "mine" : n === 1 ? "next" : ""}`} role="region" aria-label={`Initiative order, round ${o.round}${n === 0 ? ": your turn" : n === 1 ? ": you’re up next" : ""}`}>
-      <ol className="tl-row" ref={row}>
+      <ol className={`tl-row ${more.left ? "more-l" : ""} ${more.right ? "more-r" : ""}`} ref={row}>
         {o.entries.map((x) => {
           const now = x.uid === o.turn, mine = x.uid === me?.uid;
           return (
