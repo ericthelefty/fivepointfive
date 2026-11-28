@@ -4338,7 +4338,7 @@ export default function Sheet() {
           </div>
           {!narrow && trayEl}
           {/* a map the GM is showing right now, pinned at the top of the log */}
-          {cloud && sheetCampaign && <LiveMapLinks campaignId={sheetCampaign} label="The GM is showing a map:" />}
+          {cloud && sheetCampaign && <LiveMapLinks campaignId={sheetCampaign} inline />}
           <div className="cards" aria-live="polite">
             {logView === "table" ? (
               tableLog.length === 0 ? <div className="empty">Rolls from everyone in the group show up here live.</div> : tableLog.map((e, i) => (

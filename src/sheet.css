@@ -1281,4 +1281,4 @@ body.sheetbg-on { background: transparent !important; }
 
 /* the live map notice, pinned at the top of the Game Log */
 .sheetv .log > .livemaps { margin: 8px 10px 4px; font-size: 13px; }
-.sheetv .log > .livemaps .btn { padding: 3px 10px; }
+.sheetv .log > .livemaps a { color: var(--s-gold); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }

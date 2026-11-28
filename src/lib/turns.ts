@@ -75,27 +75,3 @@ export function turnsUntil(o: TurnOrder, uid: string): number | undefined {
   const cur = Math.max(0, o.entries.findIndex((x) => x.uid === o.turn));
   return (mine - cur + o.entries.length) % o.entries.length;
 }
-
-// ------------------------------------------------------------------ the chime
-let audio: AudioContext | undefined;
-/** A soft two-note chime (made here, no sound file). Browsers only play it after the page has been clicked once. */
-export function chime(): void {
-  try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    audio ||= new Ctx();
-    if (audio.state === "suspended") audio.resume().catch(() => {});
-    const t0 = audio.currentTime + 0.02;
-    [[880, 0], [1318.5, 0.16]].forEach(([f, dt]) => {
-      const o = audio!.createOscillator(), g = audio!.createGain();
-      o.type = "sine";
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0, t0 + dt);
-      g.gain.linearRampToValueAtTime(0.18, t0 + dt + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.9);
-      o.connect(g).connect(audio!.destination);
-      o.start(t0 + dt);
-      o.stop(t0 + dt + 0.95);
-    });
-  } catch { /* no sound: the timeline still says it */ }
-}

@@ -22,9 +22,20 @@ export function useLiveMaps(campaignId?: string | null) {
 }
 
 /** "The GM is showing a map" links, on the Characters page and a character's sheet; each opens the map in a new tab. */
-export function LiveMapLinks({ campaignId, label }: { campaignId?: string | null; label?: string }) {
+export function LiveMapLinks({ campaignId, label, inline }: { campaignId?: string | null; label?: string; inline?: boolean }) {
   const live = useLiveMaps(campaignId);
   if (!live.length) return null;
+  // a line of text with the word "map" as the link (the Game Log)
+  if (inline) {
+    const link = (m: { encounterId: string; title: string }, text: string) =>
+      <a key={m.encounterId} href={`/map/${m.encounterId}`} target="_blank" rel="noopener" title={`${m.title || "Map"} (opens in a new tab)`}>{text}</a>;
+    return (
+      <div className="livemaps inline" role="status">
+        <span className="livedot" aria-hidden="true" />
+        <span>The GM is showing {live.length === 1 ? <>a {link(live[0], "map")}</> : <>maps: {live.map((m, i) => <span key={m.encounterId}>{i > 0 && ", "}{link(m, m.title || "map")}</span>)}</>}.</span>
+      </div>
+    );
+  }
   return (
     <div className="livemaps" role="status">
       <span className="livedot" aria-hidden="true" />
