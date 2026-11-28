@@ -141,6 +141,16 @@ function TurnPublisher({ e, order, em, tokenOf }: { e: Encounter; order: Combata
   return null;
 }
 
+/** Calls `onShown` when the GM starts showing the map (not when it first loads already shown). */
+function OnMapShown({ shown, onShown }: { shown: boolean | undefined; onShown: () => void }) {
+  const before = useRef<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (before.current === false && shown) onShown();
+    before.current = shown;
+  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 // ===================================================================== the list
 export function EncounterList() {
   const enc = useEncounters();
@@ -425,8 +435,10 @@ export function EncounterView() {
   const start = () => {
     rollInit("missing");
     put((x) => nextTurn(turnOrder(x.combatants, bonusOf), undefined, 0));
-    log({ title: "The fight begins", total: "", cls: "event", detail: "Round 1." });
+    log({ title: "The fight begins", total: "", cls: "event", detail: `Round 1. The turn order is at the top of your sheet.${mapState.em?.shown && mapState.em.mapId ? mapLink() : ""}` });
   };
+  /** A link to the encounter's map for the players' Game Logs (it opens in a new tab, beside their sheet). */
+  const mapLink = () => `<div class="logmap"><a href="/map/${encodeURIComponent(e.id)}" target="_blank" rel="noopener">Open the battle map ↗</a></div>`;
   const next = () => {
     const n = nextTurn(order, e.turn, e.round);
     put(n);
@@ -941,6 +953,8 @@ export function EncounterView() {
       {cloud && e.campaignId && session.isGm(e.campaignId) && (
         <TurnPublisher e={e} order={order} em={mapState.em} tokenOf={(ref) => (ref ? chars.get(ref)?.c.tokenImage : undefined)} />
       )}
+      <OnMapShown shown={mapState.em === undefined ? undefined : !!(mapState.em?.shown && mapState.em.mapId)}
+        onShown={() => { if (e.round > 0) log({ title: "The GM is showing the battle map", total: "", cls: "event", detail: mapLink() }); }} />
       <div className="enchead">
         <div style={{ flex: 1, minWidth: 220 }}>
           <Link to="/encounters" className="note">← Encounters</Link>
