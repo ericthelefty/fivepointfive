@@ -22,7 +22,7 @@ import { CustomFields, CustomNote, invSummary, MonsterInvEditor } from "./Monste
 import { sendLoot, useLoot } from "../lib/lootStore.tsx";
 import { classInfos, classLabel } from "../lib/multiclass.ts";
 import {
-  combatTables, difficulty, healthOf, healthText, type Health, monsterMax, newEncounter, newUid, nextTurn, npcHp, numberedName, pcCombat, pcHp, prevTurn, turnOrder, xpBudgetTable,
+  combatTables, difficulty, healthClass, healthOf, healthText, type Health, monsterMax, newEncounter, newUid, nextTurn, npcHp, numberedName, pcCombat, pcHp, prevTurn, turnOrder, xpBudgetTable,
   type Combatant, type Encounter, type PcCombat,
 } from "../lib/encounter.ts";
 import { StatBlock, type Roller } from "../components/StatBlock.tsx";
@@ -864,7 +864,7 @@ export function EncounterView() {
                       {isTurn && <span aria-label="Their turn">▶ </span>}
                       {cb.kind === "pc"
                         ? <span className="trtok"><CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="xs" /></span>
-                        : <span className="trtok" title={(() => { const h = hpOf(cb); const look = h ? healthOf(h.cur, h.max) : undefined; return look ? `What players see: ${healthText(look)}` : undefined; })()}><span className={`ctoken xs ${cb.kind === "monster" ? "tl-foe" : ""}`} aria-hidden="true">{nameOf(cb).replace(/\s+\d+$/, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span></span>}<b>{nameOf(cb)}</b>
+                        : <span className={`trtok ${(() => { const h = hpOf(cb); return h ? healthClass(healthOf(h.cur, h.max)) : ""; })()}`} title={(() => { const h = hpOf(cb); const look = h ? healthOf(h.cur, h.max) : undefined; return look ? `What players see: ${healthText(look)}` : undefined; })()}><span className={`ctoken xs ${cb.kind === "monster" ? "tl-foe" : ""}`} aria-hidden="true">{nameOf(cb).replace(/\s+\d+$/, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span></span>}<b>{nameOf(cb)}</b>
                     </button>
                     <span className="note">
                       {cb.kind === "pc" ? "Character" : cb.kind === "monster" ? `CR ${stOf(cb)?.crText ?? "?"}` : "Other"}
