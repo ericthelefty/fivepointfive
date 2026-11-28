@@ -487,6 +487,8 @@
 .sheetv .tracker { padding: 6px; }
 .sheetv .trow { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(170px, auto) auto; gap: 10px; align-items: center; padding: 8px; border-radius: 9px; border: 1px solid transparent; }
 .sheetv .trow + .trow { margin-top: 4px; }
+.sheetv .fbwho { display: flex; align-items: center; gap: 10px; }
+.sheetv .trow .tname { display: inline-flex; align-items: center; gap: 7px; }
 .sheetv .trow.sel { background: var(--s-panel2); }
 .sheetv .trow.turn { border-color: var(--s-gold); background: linear-gradient(90deg, #3a2c14, var(--s-panel2) 60%); }
 .sheetv .trow.out { opacity: .5; }

@@ -11,6 +11,7 @@ import { useCharacters } from "../lib/characters.tsx";
 import { useEncounters } from "../lib/encounters.tsx";
 import { useSession } from "../lib/session.tsx";
 import { CampaignSelect } from "../components/CampaignSelect.tsx";
+import { CharToken } from "../components/CharToken.tsx";
 import { cloud } from "../lib/backend.ts";
 import { parseCreature, crValue, type CreatureStats } from "../lib/creature.ts";
 import { d20, describeRolled, roll, type Mode } from "../lib/dice.ts";
@@ -521,6 +522,7 @@ export function EncounterView() {
                 return (
                   <label key={r.c.id} className="radio" style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <input type="checkbox" checked={on} onChange={() => togglePc(r.c.id)} />
+                    <CharToken name={r.c.name} stored={r.c.tokenImage} className="xs" />
                     <span><b>{r.c.name || "Unnamed"}</b> <span className="note">Level {r.c.level} {r.c.multiclass?.length ? classLabel(classInfos(r.c, content.byId)) : cls?.name || ""}</span></span>
                   </label>
                 );
@@ -577,7 +579,7 @@ export function EncounterView() {
   const pcPanel = (cb: Combatant, p: PcCombat) => (
     <div className="formblock">
       <div className="fbhead">
-        <div><b className="fbname">{nameOf(cb)}</b> <span className="mut">Level {p.level}</span></div>
+        <div className="fbwho"><CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="sm" /><div><b className="fbname">{nameOf(cb)}</b> <span className="mut">Level {p.level}</span></div></div>
         <Link className="sbtn sm ghost" to={`/sheet/${cb.ref}`} target="_blank" style={{ textDecoration: "none" }}>Open sheet ↗</Link>
       </div>
       <div className="fbtags" style={{ margin: "6px 0" }}>
@@ -787,7 +789,8 @@ export function EncounterView() {
                   </div>
                   <div className="tmain">
                     <button className="tname linkish" onClick={() => setSel(cb.uid)}>
-                      {isTurn && <span aria-label="Their turn">▶ </span>}<b>{nameOf(cb)}</b>
+                      {isTurn && <span aria-label="Their turn">▶ </span>}
+                      {cb.kind === "pc" && <CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="xs" />}<b>{nameOf(cb)}</b>
                     </button>
                     <span className="note">
                       {cb.kind === "pc" ? "Character" : cb.kind === "monster" ? `CR ${stOf(cb)?.crText ?? "?"}` : "Other"}

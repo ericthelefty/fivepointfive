@@ -512,6 +512,7 @@ body.mapopen { overflow: hidden; }
 .btn.danger { background: #9a2f25; border-color: #9a2f25; color: #fff8ea; font-weight: 600; }
 .btn.danger:disabled { opacity: .45; cursor: default; }
 .ctoken.sm { width: 42px; height: 42px; font-size: 14px; border-width: 2px; }
+.ctoken.xs { width: 32px; height: 32px; font-size: 12px; border-width: 2px; }
 /* the characters in a campaign, as tokens on its card; each opens its sheet */
 .camptokens { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line, #3a333d); }
 .camptokens a { border-radius: 50%; text-decoration: none; transition: transform .12s; }
