@@ -22,7 +22,7 @@ import { CustomFields, CustomNote, invSummary, MonsterInvEditor } from "./Monste
 import { sendLoot, useLoot } from "../lib/lootStore.tsx";
 import { classInfos, classLabel } from "../lib/multiclass.ts";
 import {
-  combatTables, difficulty, monsterMax, newEncounter, newUid, nextTurn, npcHp, numberedName, pcCombat, pcHp, prevTurn, turnOrder, xpBudgetTable,
+  combatTables, difficulty, healthOf, healthText, type Health, monsterMax, newEncounter, newUid, nextTurn, npcHp, numberedName, pcCombat, pcHp, prevTurn, turnOrder, xpBudgetTable,
   type Combatant, type Encounter, type PcCombat,
 } from "../lib/encounter.ts";
 import { StatBlock, type Roller } from "../components/StatBlock.tsx";
@@ -101,7 +101,7 @@ function EncounterCampaign({ e, compact }: { e: Encounter; compact?: boolean }) 
  * Keeps the players' copy of the turn order (shown on their sheets) in step with the tracker while the fight runs, and
  * clears it once it's over. Monsters hidden on the map, or under the fog of a map the players can see, are left out.
  */
-function TurnPublisher({ e, order, em, tokenOf }: { e: Encounter; order: Combatant[]; em: EncounterMap | null | undefined; tokenOf: (ref?: string) => string | undefined }) {
+function TurnPublisher({ e, order, em, tokenOf, healthOf: lookOf }: { e: Encounter; order: Combatant[]; em: EncounterMap | null | undefined; tokenOf: (ref?: string) => string | undefined; healthOf: (cb: Combatant) => Health | undefined }) {
   const seen = (cb: Combatant) => {
     if (cb.kind === "pc" || !em) return true;
     const t = em.tokens.find((x) => x.uid === cb.uid);
@@ -111,6 +111,7 @@ function TurnPublisher({ e, order, em, tokenOf }: { e: Encounter; order: Combata
   const entries: TurnEntry[] = order.filter((cb) => !cb.out && !cb.surrendered && seen(cb)).map((cb) => ({
     uid: cb.uid, name: cb.name, kind: cb.kind,
     ...(cb.kind === "pc" && cb.ref ? { ref: cb.ref, token: tokenOf(cb.ref) } : {}),
+    ...(cb.kind !== "pc" && lookOf(cb) ? { health: lookOf(cb) } : {}),
   }));
   // whose turn it is, if that one is hidden: the next one players can see, so their count stays right
   let turn = e.turn ?? null;
@@ -267,6 +268,9 @@ export function EncounterView() {
       out: cb.kind === "monster" ? cb.hp != null && cb.hp <= 0 : cb.kind === "other" && cb.maxHp != null && (cb.hp ?? 1) <= 0,
       // a character's conditions are on their sheet; everyone else's are in the encounter
       conds: cb.kind === "pc" ? (() => { const row = chars.get(cb.ref); return row ? playOf(row.c).conditions : []; })() : cb.conditions || [],
+      // how hurt an enemy looks (players see this, never the numbers)
+      health: cb.kind === "monster" ? healthOf(cb.hp ?? monsterMax(cb, st), monsterMax(cb, st))
+        : cb.kind === "other" && cb.maxHp ? healthOf(cb.hp ?? cb.maxHp, cb.maxHp) : undefined,
     };
   });
   // the characters of the encounter's campaign (an encounter in no campaign, admins only: every character)
@@ -860,7 +864,7 @@ export function EncounterView() {
                       {isTurn && <span aria-label="Their turn">▶ </span>}
                       {cb.kind === "pc"
                         ? <span className="trtok"><CharToken name={nameOf(cb)} stored={chars.get(cb.ref)?.c.tokenImage} className="xs" /></span>
-                        : <span className="trtok"><span className={`ctoken xs ${cb.kind === "monster" ? "tl-foe" : ""}`} aria-hidden="true">{nameOf(cb).replace(/\s+\d+$/, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span></span>}<b>{nameOf(cb)}</b>
+                        : <span className="trtok" title={(() => { const h = hpOf(cb); const look = h ? healthOf(h.cur, h.max) : undefined; return look ? `What players see: ${healthText(look)}` : undefined; })()}><span className={`ctoken xs ${cb.kind === "monster" ? "tl-foe" : ""}`} aria-hidden="true">{nameOf(cb).replace(/\s+\d+$/, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span></span>}<b>{nameOf(cb)}</b>
                     </button>
                     <span className="note">
                       {cb.kind === "pc" ? "Character" : cb.kind === "monster" ? `CR ${stOf(cb)?.crText ?? "?"}` : "Other"}
@@ -953,7 +957,8 @@ export function EncounterView() {
   return (
     <div className="sheetv encv">
       {cloud && e.campaignId && session.isGm(e.campaignId) && (
-        <TurnPublisher e={e} order={order} em={mapState.em} tokenOf={(ref) => (ref ? chars.get(ref)?.c.tokenImage : undefined)} />
+        <TurnPublisher e={e} order={order} em={mapState.em} tokenOf={(ref) => (ref ? chars.get(ref)?.c.tokenImage : undefined)}
+          healthOf={(cb) => { const h = cb.kind === "pc" ? undefined : hpOf(cb); return h ? healthOf(h.cur, h.max) : undefined; }} />
       )}
       <OnMapShown shown={mapState.em === undefined ? undefined : !!(mapState.em?.shown && mapState.em.mapId)}
         onShown={() => { if (e.round > 0) log({ title: "The GM is showing the battle map", total: "", cls: "event", detail: mapLink() }); }} />

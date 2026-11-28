@@ -3,6 +3,7 @@
  * fingers) and zoom (wheel, pinch, or the buttons). What a drag does depends on the tool: move tokens, uncover or cover
  * fog, measure, or point at a spot for everyone.
  */
+import { HEALTH_LOOK, type Health } from "../lib/encounter.ts";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { MapIcon } from "./MapIcons.tsx";
 import { AIMED, aimPoint, areaOutline, areaSquares, areaTokens, inArea, snapCenter, type Area, type AreaKind } from "../lib/areas.ts";
@@ -431,7 +432,7 @@ export default function MapBoard(p: Props) {
                   </>
                 ) : <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(rad * 0.82, u * 0.36 * Math.min(t.size, 2))} fill="#fff8ea" fontWeight={700}>{tokenLabel(t.name)}</text>}
                 {t.out && <path d={`M ${cx - rad * 0.6} ${cy - rad * 0.6} L ${cx + rad * 0.6} ${cy + rad * 0.6} M ${cx + rad * 0.6} ${cy - rad * 0.6} L ${cx - rad * 0.6} ${cy + rad * 0.6}`} stroke="#0b090d" strokeWidth={u * 0.08} strokeLinecap="round" />}
-                <title>{t.name}{t.conds?.length ? ` — ${t.conds.join(", ")}` : ""}{hits.length ? " (in an area of effect)" : ""}{t.note ? ` — ${t.note}${t.noteGm ? " (GM only)" : ""}` : ""}{t.hidden ? " (hidden from players)" : ""}{t.out ? " (out of the fight)" : ""}</title>
+                <title>{t.name}{t.health ? ` — ${t.health}: ${HEALTH_LOOK[t.health as Health] || ""}` : ""}{t.conds?.length ? ` — ${t.conds.join(", ")}` : ""}{hits.length ? " (in an area of effect)" : ""}{t.note ? ` — ${t.note}${t.noteGm ? " (GM only)" : ""}` : ""}{t.hidden ? " (hidden from players)" : ""}{t.out ? " (out of the fight)" : ""}</title>
               </g>
             );
           })}

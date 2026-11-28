@@ -15,3 +15,15 @@ describe("turns until a character's turn", () => {
     expect(turnsUntil(order("a"), "nobody")).toBeUndefined();
   });
 });
+
+import { healthOf } from "./encounter.ts";
+describe("how hurt an enemy looks", () => {
+  it("goes from Unscathed to Death’s door as HP drops", () => {
+    expect(healthOf(40, 40)).toBe("Unscathed");
+    expect(healthOf(30, 40)).toBe("Bruised");
+    expect(healthOf(20, 40)).toBe("Bloodied");
+    expect(healthOf(10, 40)).toBe("Battered");
+    expect(healthOf(4, 40)).toBe("Death’s door");
+    expect(healthOf(0, 40)).toBeUndefined();
+  });
+});

@@ -15,6 +15,8 @@ export interface TurnEntry {
   ref?: string;
   /** A character's token picture ("storage:…"). */
   token?: string;
+  /** How hurt an enemy looks ("Bloodied"); never its Hit Points. */
+  health?: string;
 }
 
 export interface TurnOrder {

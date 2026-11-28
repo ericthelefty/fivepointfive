@@ -63,6 +63,8 @@ export interface MapToken {
   note?: string;
   /** Only the GM sees the text (the database leaves it out for players). */
   noteGm?: boolean;
+  /** How hurt an enemy looks ("Bloodied"), shown to players on hover instead of its Hit Points. */
+  health?: string;
   /** Conditions it has (the encounter's, or a character's from their sheet), each shown as a coloured ring. */
   conds?: string[];
 }
@@ -260,7 +262,7 @@ export function tokenSeen(t: MapToken, fog: MapFog): boolean {
  * The encounter's tokens from its combatants: everyone in the fight gets one, keeping where it stood and whether the GM
  * hid it; anyone taken out of the encounter loses theirs.
  */
-export function syncTokens(prev: MapToken[], combatants: Combatant[], info: (c: Combatant) => { name: string; size: number; out: boolean; conds?: string[] }): MapToken[] {
+export function syncTokens(prev: MapToken[], combatants: Combatant[], info: (c: Combatant) => { name: string; size: number; out: boolean; conds?: string[]; health?: string }): MapToken[] {
   const old = new Map(prev.map((t) => [t.uid, t]));
   return combatants.map((c) => {
     const o = old.get(c.uid);
@@ -272,6 +274,7 @@ export function syncTokens(prev: MapToken[], combatants: Combatant[], info: (c: 
     if (o?.hidden) t.hidden = true;
     if (o?.note) { t.note = o.note; if (o.noteGm) t.noteGm = true; }
     if (i.conds?.length) t.conds = [...i.conds];
+    if (i.health && c.kind !== "pc") t.health = i.health;
     if (i.out || c.out || c.surrendered) t.out = true;
     return t;
   });

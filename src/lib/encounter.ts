@@ -112,6 +112,28 @@ export function difficulty(monsterXp: number[], levels: number[], table: Budget)
   return { xp, budget, label };
 }
 
+// ------------------------------------------------------------------ how hurt it looks
+
+/** How badly hurt a creature looks, for players who don't see its Hit Points. */
+export type Health = "Unscathed" | "Bruised" | "Bloodied" | "Battered" | "Death’s door";
+export const HEALTH_LOOK: Record<Health, string> = {
+  "Unscathed": "Not a scratch: standing tall and fresh.",
+  "Bruised": "Knocked around and bruised, but still fighting fit.",
+  "Bloodied": "Visibly wounded: bleeding, limping or breathing hard.",
+  "Battered": "Heavily hurt, struggling to keep its guard up.",
+  "Death’s door": "Reeling and barely standing, on its last legs.",
+};
+/** Full HP, over half, half or less, a quarter or less, a tenth or less. Undefined without a maximum, or once it's down. */
+export function healthOf(cur: number, max: number): Health | undefined {
+  if (!(max > 0) || cur <= 0) return undefined;
+  if (cur >= max) return "Unscathed";
+  if (cur > max / 2) return "Bruised";
+  if (cur > max / 4) return "Bloodied";
+  if (cur > max / 10) return "Battered";
+  return "Death’s door";
+}
+export const healthText = (h?: Health) => (h ? `${h}: ${HEALTH_LOOK[h]}` : "");
+
 // ------------------------------------------------------------------ turn order
 
 /** Initiative order: highest first; ties go to the higher initiative bonus, then by name. Unrolled ones go last. */
