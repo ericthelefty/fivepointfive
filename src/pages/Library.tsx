@@ -51,7 +51,7 @@ export default function Library() {
         <input type="search" placeholder={`Search ${type.toLowerCase()}…`} value={q} onChange={(ev) => setQ(ev.target.value)} aria-label="Search" />
         <div className="stack" style={{ gap: 6, maxHeight: "70vh", overflowY: "auto" }}>
           {list.map((x) => (
-            <button key={x.id} className="card" aria-pressed={x.id === sel} onClick={() => setSel(x.id)} style={{ padding: "8px 12px" }}>
+            <button key={x.id} className="card libitem" aria-pressed={x.id === sel} onClick={() => setSel(x.id)}>
               <strong>{x.name}</strong>{x.pack !== "srd" && <span className="tag plain" style={{ marginLeft: 6 }}>{x.pack}</span>}
               {x.tagline && <div className="faint">{x.tagline}</div>}
             </button>

@@ -277,19 +277,6 @@ export default function Sheet() {
   const bgFile = useRef<HTMLInputElement>(null);
   // while a backdrop shows, the body's own background would paint over it; the page background stays on <html>
   const hasBackdrop = !!backdropUrl;
-  // opened from Print on the Characters tab: print once the sheet has loaded, then go back
-  const [params] = useSearchParams();
-  const nav = useNavigate();
-  const printNow = !!c && content.ready && params.get("print") === "1";
-  useEffect(() => {
-    if (!printNow) return;
-    const back = () => {
-      if ((window.history.state as { idx?: number } | null)?.idx) nav(-1);
-      else nav(`/sheet/${id}`, { replace: true });
-    };
-    const t = setTimeout(() => { window.addEventListener("afterprint", back, { once: true }); window.print(); }, 700);
-    return () => { clearTimeout(t); window.removeEventListener("afterprint", back); };
-  }, [printNow]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!hasBackdrop) return;
     document.body.classList.add("sheetbg-on");
